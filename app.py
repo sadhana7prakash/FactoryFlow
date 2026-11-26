@@ -215,6 +215,15 @@ def init_db():
             role TEXT NOT NULL,
             is_active INTEGER NOT NULL DEFAULT 1
         );
+        CREATE TABLE IF NOT EXISTS audit_logs (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            user_id INTEGER REFERENCES users(id),
+            action TEXT NOT NULL,
+            entity_type TEXT,
+            entity_id INTEGER,
+            details TEXT,
+            created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+        );
 
         CREATE TABLE IF NOT EXISTS orders (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -394,7 +403,43 @@ def init_db():
             WHERE standard_cost_paise = 0
         """)
 
+# --------------------------------------------------
+# AUDIT LOGGING
+# --------------------------------------------------
 
+def write_audit_log(
+    db,
+    action,
+    entity_type=None,
+    entity_id=None,
+    details=""
+):
+    user_id = session.get("user_id")
+
+    # Get the logged-in user's username
+    user = None
+
+    if user_id:
+        user = db.execute(
+            "SELECT username FROM users WHERE id = ?",
+            (user_id,)
+        ).fetchone()
+
+    username = user["username"] if user else "system"
+
+    # Save the activity in the audit log
+    db.execute("""
+        INSERT INTO audit_logs
+        (user_id, username, action, entity_type, entity_id, details)
+        VALUES (?, ?, ?, ?, ?, ?)
+    """, (
+        user_id,
+        username,
+        action,
+        entity_type,
+        entity_id,
+        details
+    ))
 # --------------------------------------------------
 # STOCK BALANCE HELPERS
 # --------------------------------------------------
@@ -1830,14 +1875,20 @@ def owner_dashboard():
 @app.route("/users/create", methods=["POST"])
 @role_required("admin")
 def create_user():
+
     username = request.form.get("username", "").strip()
     password = request.form.get("password", "")
     role = request.form.get("role", "").strip().lower()
 
     allowed_roles = [
-        "salesman", "admin", "production", "accountant", "owner"
+        "salesman",
+        "admin",
+        "production",
+        "accountant",
+        "owner"
     ]
 
+    # Step 1: Validate username
     if not username or len(username) < 3:
         flash("Username must contain at least 3 characters.", "error")
         return redirect(url_for("manage_users"))
@@ -1846,16 +1897,36 @@ def create_user():
         flash("Username is too long.", "error")
         return redirect(url_for("manage_users"))
 
+    # Step 2: Validate password
     if len(password) < 8:
         flash("Password must contain at least 8 characters.", "error")
         return redirect(url_for("manage_users"))
 
+    # Step 3: Validate role
     if role not in allowed_roles:
-        flash("Invalid user role.", "error")
+        flash("Please select a valid user role.", "error")
         return redirect(url_for("manage_users"))
 
-    try:
-        with get_db() as db:
+    with get_db() as db:
+
+        # Step 4: Check whether username already exists
+        existing_user = db.execute("""
+            SELECT id, username, role, is_active
+            FROM users
+            WHERE username = ?
+        """, (username,)).fetchone()
+
+        if existing_user:
+            flash(
+                f"Username '{username}' already exists. "
+                f"Role: {existing_user['role']}. "
+                f"Status: {'Active' if existing_user['is_active'] else 'Inactive'}.",
+                "error"
+            )
+            return redirect(url_for("manage_users"))
+
+        # Step 5: Insert the new user
+        try:
             cursor = db.execute("""
                 INSERT INTO users
                 (username, password_hash, role, is_active)
@@ -1868,21 +1939,26 @@ def create_user():
 
             new_user_id = cursor.lastrowid
 
-            write_audit_log(
-                db,
-                "USER_CREATED",
-                "user",
-                new_user_id,
-                f"Created {role} account: {username}"
+        except sqlite3.IntegrityError as error:
+            print("USER CREATION DATABASE ERROR:", error)
+            flash(
+                "Database rejected the new account. "
+                "Check the VS Code terminal for the exact error.",
+                "error"
             )
+            return redirect(url_for("manage_users"))
 
-        flash("User account created successfully.", "success")
+        # Step 6: Record the action
+        write_audit_log(
+            db,
+            "USER_CREATED",
+            "user",
+            new_user_id,
+            f"Created {role} account: {username}"
+        )
 
-    except sqlite3.IntegrityError:
-        flash("That username already exists.", "error")
-
+    flash("User account created successfully.", "success")
     return redirect(url_for("manage_users"))
-
 
 @app.route("/users/<int:user_id>/toggle", methods=["POST"])
 @role_required("admin")
@@ -1944,10 +2020,34 @@ def manage_users():
 
     return render_template("users.html", users=users)
 
+# --------------------------------------------------
+# AUDIT LOG VIEWER
+# --------------------------------------------------
+@app.route("/audit-logs")
+@role_required("admin", "owner")
+def audit_logs():
 
-# --------------------------------------------------
-# APPLICATION START
-# --------------------------------------------------
+    with get_db() as db:
+        logs = db.execute("""
+            SELECT
+                a.id,
+                a.action,
+                a.entity_type,
+                a.entity_id,
+                a.details,
+                a.created_at,
+                u.username
+            FROM audit_logs a
+            LEFT JOIN users u ON u.id = a.user_id
+            ORDER BY a.id DESC
+            LIMIT 200
+        """).fetchall()
+
+    return render_template(
+        "audit_logs.html",
+        logs=logs
+    )
+
 if __name__ == "__main__":
     init_db()
     app.run(debug=True)
