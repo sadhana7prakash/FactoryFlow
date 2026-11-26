@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>FactoryFlow | Owner Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+</head>
+
+<body class="bg-light">
+
+<nav class="navbar navbar-dark bg-dark px-4">
+    <span class="navbar-brand">FactoryFlow | Owner Dashboard</span>
+    <a href="{{ url_for('dashboard') }}" class="btn btn-outline-light btn-sm">
+        Main Dashboard
+    </a>
+</nav>
+
+<div class="container py-4">
+
+    <h4 class="mb-4">Business Overview</h4>
+
+    <div class="row g-3 mb-4">
+
+        <div class="col-md-3">
+            <div class="card p-3">
+                <small>Total Sales</small>
+                <h4>{{ money(sales) }}</h4>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card p-3">
+                <small>Payments Received</small>
+                <h4 class="text-success">{{ money(payments) }}</h4>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card p-3">
+                <small>Outstanding</small>
+                <h4 class="text-danger">{{ money(outstanding) }}</h4>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card p-3">
+                <small>Production Cost</small>
+                <h4>{{ money(production_cost) }}</h4>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="row g-3 mb-4">
+
+        <div class="col-md-3">
+            <div class="card p-3">
+                <small>Total Orders</small>
+                <h4>{{ order_stats.total or 0 }}</h4>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card p-3">
+                <small>Pending Orders</small>
+                <h4>{{ order_stats.pending or 0 }}</h4>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card p-3">
+                <small>Dispatched Orders</small>
+                <h4>{{ order_stats.dispatched or 0 }}</h4>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card p-3">
+                <small>Production Batches</small>
+                <h4>{{ production_stats.batches or 0 }}</h4>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="card p-3 mb-4">
+        <h5>Production Summary</h5>
+        <p class="mb-0">
+            Total Good Packets Produced:
+            <strong>{{ production_stats.output or 0 }}</strong>
+        </p>
+    </div>
+
+    <div class="row g-3 mb-4">
+
+        <div class="col-md-6">
+            <div class="card p-3 h-100">
+                <h5>Raw Material Stock</h5>
+                <div class="table-responsive">
+                    <table class="table table-bordered">
+                        <thead>
+                            <tr>
+                                <th>Material</th>
+                                <th>Balance</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in stocks %}
+                            <tr>
+                                <td>{{ item.name }}</td>
+                                <td>{{ item.balance }} {{ item.unit }}</td>
+                            </tr>
+                            {% else %}
+                            <tr><td colspan="2">No materials found.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card p-3 h-100">
+                <h5>Finished Goods Stock</h5>
+                <table class="table table-bordered">
+                    <thead>
+                        <tr>
+                            <th>Product</th>
+                            <th>Packets Available</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in finished_stock %}
+                        <tr>
+                            <td>{{ item.name }}</td>
+                            <td>{{ item.balance }}</td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="2">No products found.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="card p-3">
+        <h5>Recent Invoices</h5>
+        <div class="table-responsive">
+            <table class="table table-bordered">
+                <thead>
+                    <tr>
+                        <th>Invoice</th>
+                        <th>Date</th>
+                        <th>Customer</th>
+                        <th>Total</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for invoice in recent_invoices %}
+                    <tr>
+                        <td>{{ invoice.invoice_number }}</td>
+                        <td>{{ invoice.invoice_date }}</td>
+                        <td>{{ invoice.customer }}</td>
+                        <td>{{ money(invoice.total_paise) }}</td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="4">No invoices generated.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+</body>
+</html>
