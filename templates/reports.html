@@ -1,75 +1,268 @@
+
 <!doctype html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>FactoryFlow | Reports</title>
+
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+    <style>
+        body {
+            background: #f4f6fa;
+            color: #172033;
+        }
+
+        .sidebar {
+            width: 245px;
+            min-height: 100vh;
+            background: #172554;
+            position: fixed;
+            top: 0;
+            left: 0;
+            padding: 26px 18px;
+            color: white;
+        }
+
+        .brand {
+            font-size: 23px;
+            font-weight: 750;
+            margin-bottom: 38px;
+        }
+
+        .sidebar a {
+            display: block;
+            color: #cbd5e1;
+            text-decoration: none;
+            padding: 12px 14px;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        .sidebar a:hover,
+        .sidebar a.active {
+            background: #2563eb;
+            color: white;
+        }
+
+        .main-content {
+            margin-left: 245px;
+            padding: 30px;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 28px;
+        }
+
+        .report-card {
+            background: white;
+            border: 1px solid #e5e7eb;
+            border-radius: 12px;
+            margin-bottom: 24px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.035);
+        }
+
+        .report-header {
+            padding: 18px 22px;
+            border-bottom: 1px solid #e5e7eb;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .report-header h5 {
+            font-size: 16px;
+            font-weight: 700;
+            margin: 0;
+        }
+
+        .report-body {
+            padding: 20px;
+        }
+
+        .table {
+            margin-bottom: 0;
+            font-size: 13px;
+            white-space: nowrap;
+        }
+
+        .table thead th {
+            background: #f8fafc;
+            color: #475569;
+            font-weight: 650;
+            padding: 13px 15px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .table tbody td {
+            padding: 13px 15px;
+            vertical-align: middle;
+        }
+
+        .table tbody tr:hover {
+            background: #f8fafc;
+        }
+
+        .summary-card {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 17px;
+            height: 100%;
+        }
+
+        .summary-card span {
+            color: #64748b;
+            font-size: 13px;
+        }
+
+        .summary-card h5 {
+            font-weight: 750;
+            margin: 8px 0 0;
+        }
+
+        .filter-card {
+            background: white;
+            border: 1px solid #e5e7eb;
+            border-radius: 12px;
+            padding: 22px;
+            margin-bottom: 26px;
+        }
+
+        .section-label {
+            color: #64748b;
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: .7px;
+            margin-bottom: 14px;
+        }
+
+        .empty-row {
+            color: #94a3b8;
+            text-align: center;
+            padding: 25px !important;
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                position: relative;
+                width: 100%;
+                min-height: auto;
+            }
+
+            .brand {
+                margin-bottom: 15px;
+            }
+
+            .main-content {
+                margin-left: 0;
+                padding: 18px;
+            }
+
+            .topbar {
+                align-items: flex-start;
+                flex-direction: column;
+                gap: 10px;
+            }
+
+            .report-header {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+        }
+    </style>
 </head>
 
-<body class="bg-light">
+<body>
 
-<nav class="navbar navbar-dark bg-dark px-4">
-    <a class="navbar-brand fw-bold" href="/">FactoryFlow</a>
-    <a href="/" class="btn btn-outline-light btn-sm">Back to Dashboard</a>
-</nav>
+<!-- Sidebar -->
+<aside class="sidebar">
+    <div class="brand">FactoryFlow</div>
 
-<div class="container py-4">
+    <div class="section-label text-light">Workspace</div>
 
-    <h2 class="fw-bold mb-4">Reports Dashboard</h2>
-    <form method="GET" action="{{ url_for('reports') }}"
-      class="row g-3 align-items-end mb-4">
+    <a href="{{ url_for('dashboard') }}">Dashboard</a>
+    <a href="{{ url_for('production') }}">Production</a>
+    <a href="{{ url_for('costing') }}">Costing</a>
+    <a href="{{ url_for('reports') }}" class="active">Reports</a>
 
-    <div class="col-md-4">
-        <label class="form-label">From Date</label>
-        <input type="date"
-               name="start_date"
-               class="form-control"
-               value="{{ start_date }}">
+    <div class="section-label text-light mt-4">Account</div>
+    <a href="{{ url_for('logout') }}">Logout</a>
+</aside>
+
+<!-- Main Content -->
+<main class="main-content">
+
+    <div class="topbar">
+        <div>
+            <h3 class="fw-bold mb-1">Reports & Analytics</h3>
+            <p class="text-secondary mb-0">
+                Monitor sales, inventory, production and financial performance.
+            </p>
+        </div>
+
+        <span class="badge text-bg-primary px-3 py-2">
+            Business Reports
+        </span>
     </div>
 
-    <div class="col-md-4">
-        <label class="form-label">To Date</label>
-        <input type="date"
-               name="end_date"
-               class="form-control"
-               value="{{ end_date }}">
-    </div>
+    <!-- Date Filter -->
+    <div class="filter-card">
+        <h5 class="fw-bold mb-3">Report Period</h5>
 
-    <div class="col-md-2">
-        <button type="submit" class="btn btn-primary w-100">
-            Apply Filter
-        </button>
-    </div>
+        <form method="GET" action="{{ url_for('reports') }}"
+              class="row g-3 align-items-end">
 
-    <div class="col-md-2">
-        <a href="{{ url_for('reports') }}"
-           class="btn btn-secondary w-100">
-            Clear
-        </a>
-    </div>
+            <div class="col-md-4">
+                <label class="form-label fw-semibold">From Date</label>
+                <input type="date" name="start_date"
+                       class="form-control" value="{{ start_date }}">
+            </div>
 
-</form>
+            <div class="col-md-4">
+                <label class="form-label fw-semibold">To Date</label>
+                <input type="date" name="end_date"
+                       class="form-control" value="{{ end_date }}">
+            </div>
+
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-primary w-100">
+                    Apply Filter
+                </button>
+            </div>
+
+            <div class="col-md-2">
+                <a href="{{ url_for('reports') }}"
+                   class="btn btn-outline-secondary w-100">
+                    Clear
+                </a>
+            </div>
+        </form>
+    </div>
 
     <!-- 1. Sales Register -->
-    <div class="card mb-4">
-        <div class="card-header d-flex justify-content-between align-items-center">
-            <strong>1. Sales Register</strong>
-            <a href="{{ url_for('export_report', report_type='sales',start_date=start_date, end_date=end_date) }}"
+    <section class="report-card">
+        <div class="report-header">
+            <h5>01. Sales Register</h5>
+            <a href="{{ url_for('export_report', report_type='sales', start_date=start_date, end_date=end_date) }}"
                class="btn btn-sm btn-outline-primary">Download CSV</a>
         </div>
 
         <div class="table-responsive">
-            <table class="table table-striped mb-0">
+            <table class="table table-hover">
                 <thead>
                     <tr>
-                        <th>Invoice</th>
-                        <th>Date</th>
-                        <th>Customer</th>
-                        <th>Product</th>
-                        <th>Qty</th>
-                        <th>Taxable</th>
-                        <th>Total</th>
+                        <th>Invoice</th><th>Date</th><th>Customer</th>
+                        <th>Product</th><th>Qty</th><th>Taxable</th><th>Total</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -81,36 +274,30 @@
                         <td>{{ r.product }}</td>
                         <td>{{ r.quantity }}</td>
                         <td>{{ money(r.taxable_paise) }}</td>
-                        <td>{{ money(r.total_paise) }}</td>
+                        <td class="fw-bold">{{ money(r.total_paise) }}</td>
                     </tr>
                     {% else %}
-                    <tr>
-                        <td colspan="7" class="text-center">No sales records yet.</td>
-                    </tr>
+                    <tr><td colspan="7" class="empty-row">No sales records yet.</td></tr>
                     {% endfor %}
                 </tbody>
             </table>
         </div>
-    </div>
+    </section>
 
     <!-- 2. Purchase Register -->
-    <div class="card mb-4">
-        <div class="card-header d-flex justify-content-between align-items-center">
-            <strong>2. Purchase Register</strong>
+    <section class="report-card">
+        <div class="report-header">
+            <h5>02. Purchase Register</h5>
             <a href="{{ url_for('export_report', report_type='purchases', start_date=start_date, end_date=end_date) }}"
                class="btn btn-sm btn-outline-primary">Download CSV</a>
         </div>
 
         <div class="table-responsive">
-            <table class="table table-striped mb-0">
+            <table class="table table-hover">
                 <thead>
                     <tr>
-                        <th>Date</th>
-                        <th>Material</th>
-                        <th>Quantity</th>
-                        <th>Unit Cost</th>
-                        <th>Total Cost</th>
-                        <th>Reference</th>
+                        <th>Date</th><th>Material</th><th>Quantity</th>
+                        <th>Unit Cost</th><th>Total Cost</th><th>Reference</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -120,37 +307,31 @@
                         <td>{{ r.material }}</td>
                         <td>{{ r.quantity }} {{ r.unit }}</td>
                         <td>{{ money(r.unit_cost_paise or 0) }}</td>
-                        <td>{{ money(r.total_paise or 0) }}</td>
+                        <td class="fw-bold">{{ money(r.total_paise or 0) }}</td>
                         <td>{{ r.reference }}</td>
                     </tr>
                     {% else %}
-                    <tr>
-                        <td colspan="6" class="text-center">No purchases recorded.</td>
-                    </tr>
+                    <tr><td colspan="6" class="empty-row">No purchases recorded.</td></tr>
                     {% endfor %}
                 </tbody>
             </table>
         </div>
-    </div>
+    </section>
 
     <!-- 3. Stock Ledger -->
-    <div class="card mb-4">
-        <div class="card-header d-flex justify-content-between align-items-center">
-            <strong>3. Stock Ledger</strong>
+    <section class="report-card">
+        <div class="report-header">
+            <h5>03. Stock Ledger</h5>
             <a href="{{ url_for('export_report', report_type='stock', start_date=start_date, end_date=end_date) }}"
                class="btn btn-sm btn-outline-primary">Download CSV</a>
         </div>
 
         <div class="table-responsive">
-            <table class="table table-striped mb-0">
+            <table class="table table-hover">
                 <thead>
                     <tr>
-                        <th>Date</th>
-                        <th>Material</th>
-                        <th>Product</th>
-                        <th>Movement</th>
-                        <th>Quantity</th>
-                        <th>Reference</th>
+                        <th>Date</th><th>Material</th><th>Product</th>
+                        <th>Movement</th><th>Quantity</th><th>Reference</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -164,35 +345,27 @@
                         <td>{{ r.reference }}</td>
                     </tr>
                     {% else %}
-                    <tr>
-                        <td colspan="6" class="text-center">No stock movements found.</td>
-                    </tr>
+                    <tr><td colspan="6" class="empty-row">No stock movements found.</td></tr>
                     {% endfor %}
                 </tbody>
             </table>
         </div>
-    </div>
+    </section>
 
     <!-- 4. Production Variance -->
-    <div class="card mb-4">
-        <div class="card-header fw-bold">
-            4. Production Variance
+    <section class="report-card">
+        <div class="report-header">
+            <h5>04. Production Variance</h5>
         </div>
 
         <div class="table-responsive">
-            <table class="table table-striped mb-0">
+            <table class="table table-hover">
                 <thead>
                     <tr>
-                        <th>Run</th>
-                        <th>Date</th>
-                        <th>Product</th>
-                        <th>Planned Output</th>
-                        <th>Actual Output</th>
-                        <th>Material</th>
-                        <th>Planned Qty</th>
-                        <th>Actual Qty</th>
-                        <th>Variance</th>
-                        <th>Damaged</th>
+                        <th>Run</th><th>Date</th><th>Product</th>
+                        <th>Planned Output</th><th>Actual Output</th>
+                        <th>Material</th><th>Planned Qty</th>
+                        <th>Actual Qty</th><th>Variance</th><th>Damaged</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -216,66 +389,78 @@
                         <td>{{ r.damaged_qty }}</td>
                     </tr>
                     {% else %}
-                    <tr>
-                        <td colspan="10" class="text-center">No production records yet.</td>
-                    </tr>
+                    <tr><td colspan="10" class="empty-row">No production records yet.</td></tr>
                     {% endfor %}
                 </tbody>
             </table>
         </div>
-    </div>
+    </section>
 
     <!-- 5. GST Summary -->
-    <div class="card mb-4">
-        <div class="card-header fw-bold">
-            5. GST Summary
+    <section class="report-card">
+        <div class="report-header">
+            <h5>05. GST Summary</h5>
         </div>
 
-        <div class="card-body">
+        <div class="report-body">
             <div class="row g-3">
-                <div class="col-md-4">
-                    Invoices: <strong>{{ gst_summary.invoice_count }}</strong>
+                <div class="col-md-4 col-sm-6">
+                    <div class="summary-card">
+                        <span>Total Invoices</span>
+                        <h5>{{ gst_summary.invoice_count }}</h5>
+                    </div>
                 </div>
 
-                <div class="col-md-4">
-                    Taxable: <strong>{{ money(gst_summary.taxable) }}</strong>
+                <div class="col-md-4 col-sm-6">
+                    <div class="summary-card">
+                        <span>Taxable Amount</span>
+                        <h5>{{ money(gst_summary.taxable) }}</h5>
+                    </div>
                 </div>
 
-                <div class="col-md-4">
-                    CGST: <strong>{{ money(gst_summary.cgst) }}</strong>
+                <div class="col-md-4 col-sm-6">
+                    <div class="summary-card">
+                        <span>CGST</span>
+                        <h5>{{ money(gst_summary.cgst) }}</h5>
+                    </div>
                 </div>
 
-                <div class="col-md-4">
-                    SGST: <strong>{{ money(gst_summary.sgst) }}</strong>
+                <div class="col-md-4 col-sm-6">
+                    <div class="summary-card">
+                        <span>SGST</span>
+                        <h5>{{ money(gst_summary.sgst) }}</h5>
+                    </div>
                 </div>
 
-                <div class="col-md-4">
-                    IGST: <strong>{{ money(gst_summary.igst) }}</strong>
+                <div class="col-md-4 col-sm-6">
+                    <div class="summary-card">
+                        <span>IGST</span>
+                        <h5>{{ money(gst_summary.igst) }}</h5>
+                    </div>
                 </div>
 
-                <div class="col-md-4">
-                    Invoice Total: <strong>{{ money(gst_summary.total) }}</strong>
+                <div class="col-md-4 col-sm-6">
+                    <div class="summary-card">
+                        <span>Invoice Total</span>
+                        <h5>{{ money(gst_summary.total) }}</h5>
+                    </div>
                 </div>
             </div>
         </div>
-    </div>
+    </section>
 
     <!-- 6. Payments and Outstanding -->
-    <div class="card mb-4">
-        <div class="card-header fw-bold">
-            6. Payments and Outstanding
+    <section class="report-card">
+        <div class="report-header">
+            <h5>06. Payments & Outstanding</h5>
         </div>
 
         <div class="table-responsive">
-            <table class="table table-striped mb-0">
+            <table class="table table-hover">
                 <thead>
                     <tr>
-                        <th>Order</th>
-                        <th>Customer</th>
-                        <th>Invoice</th>
-                        <th>Invoice Total</th>
-                        <th>Paid</th>
-                        <th>Outstanding</th>
+                        <th>Order</th><th>Customer</th><th>Invoice</th>
+                        <th>Invoice Total</th><th>Paid</th><th>Outstanding</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -286,36 +471,28 @@
                         <td>{{ r.invoice_number }}</td>
                         <td>{{ money(r.total_paise) }}</td>
                         <td>{{ money(r.paid_paise) }}</td>
-                        <td>
-                            <strong>{{ money(r.outstanding_paise) }}</strong>
-                        </td>
+                        <td class="fw-bold">{{ money(r.outstanding_paise) }}</td>
                     </tr>
                     {% else %}
-                    <tr>
-                        <td colspan="6" class="text-center">
-                            No invoice or payment records yet.
-                        </td>
-                    </tr>
+                    <tr><td colspan="6" class="empty-row">No invoice or payment records yet.</td></tr>
                     {% endfor %}
                 </tbody>
             </table>
         </div>
-    </div>
-<!-- 7. Customer-wise Sales -->
-    <div class="card mb-4">
-        <div class="card-header fw-bold">
-            7. Customer-wise Sales
+    </section>
+
+    <!-- 7. Customer-wise Sales -->
+    <section class="report-card">
+        <div class="report-header">
+            <h5>07. Customer-wise Sales</h5>
         </div>
 
         <div class="table-responsive">
-            <table class="table table-striped mb-0">
+            <table class="table table-hover">
                 <thead>
                     <tr>
-                        <th>Customer</th>
-                        <th>Invoices</th>
-                        <th>Total Quantity</th>
-                        <th>Taxable Amount</th>
-                        <th>Total Sales</th>
+                        <th>Customer</th><th>Invoices</th><th>Total Quantity</th>
+                        <th>Taxable Amount</th><th>Total Sales</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -325,35 +502,28 @@
                         <td>{{ r.invoice_count }}</td>
                         <td>{{ r.total_quantity }}</td>
                         <td>{{ money(r.taxable_paise) }}</td>
-                        <td><strong>{{ money(r.total_paise) }}</strong></td>
+                        <td class="fw-bold">{{ money(r.total_paise) }}</td>
                     </tr>
                     {% else %}
-                    <tr>
-                        <td colspan="5" class="text-center">
-                            No customer sales records found.
-                        </td>
-                    </tr>
+                    <tr><td colspan="5" class="empty-row">No customer sales records found.</td></tr>
                     {% endfor %}
                 </tbody>
             </table>
         </div>
-    </div>
-    
+    </section>
+
     <!-- 8. Product-wise Sales -->
-    <div class="card mb-4">
-        <div class="card-header fw-bold">
-            8. Product-wise Sales
+    <section class="report-card">
+        <div class="report-header">
+            <h5>08. Product-wise Sales</h5>
         </div>
 
         <div class="table-responsive">
-            <table class="table table-striped mb-0">
+            <table class="table table-hover">
                 <thead>
                     <tr>
-                        <th>Product</th>
-                        <th>Invoices</th>
-                        <th>Quantity Sold</th>
-                        <th>Taxable Amount</th>
-                        <th>Total Sales</th>
+                        <th>Product</th><th>Invoices</th><th>Quantity Sold</th>
+                        <th>Taxable Amount</th><th>Total Sales</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -363,103 +533,69 @@
                         <td>{{ r.invoice_count }}</td>
                         <td>{{ r.total_quantity }}</td>
                         <td>{{ money(r.taxable_paise) }}</td>
-                        <td><strong>{{ money(r.total_paise) }}</strong></td>
+                        <td class="fw-bold">{{ money(r.total_paise) }}</td>
                     </tr>
                     {% else %}
-                    <tr>
-                        <td colspan="5" class="text-center">
-                            No product sales records found.
-                        </td>
-                    </tr>
+                    <tr><td colspan="5" class="empty-row">No product sales records found.</td></tr>
                     {% endfor %}
                 </tbody>
             </table>
         </div>
-    </div>
+    </section>
 
     <!-- 9. Outstanding Payment Ageing -->
-    <div class="card mb-4">
-
-        <div class="card-header fw-bold">
-            9. Outstanding Payment Ageing
+    <section class="report-card">
+        <div class="report-header">
+            <h5>09. Outstanding Payment Ageing</h5>
         </div>
 
-        <div class="card-body">
+        <div class="report-body">
 
-            <h6 class="fw-bold mb-3">
-                Outstanding Amount by Age
-            </h6>
+            <h6 class="fw-bold mb-3">Outstanding Amount by Age</h6>
 
-            <div class="row g-3">
-
-                <div class="col-md-3">
-                    <div class="card border-success">
-                        <div class="card-body">
-                            <h6 class="text-success">0–30 Days</h6>
-                            <h5 class="fw-bold">
-                                {{ money(ageing_summary["0-30 days"]) }}
-                            </h5>
-                        </div>
+            <div class="row g-3 mb-4">
+                <div class="col-md-3 col-6">
+                    <div class="summary-card">
+                        <span>0–30 Days</span>
+                        <h5 class="text-success">{{ money(ageing_summary["0-30 days"]) }}</h5>
                     </div>
                 </div>
 
-                <div class="col-md-3">
-                    <div class="card border-info">
-                        <div class="card-body">
-                            <h6 class="text-info">31–60 Days</h6>
-                            <h5 class="fw-bold">
-                                {{ money(ageing_summary["31-60 days"]) }}
-                            </h5>
-                        </div>
+                <div class="col-md-3 col-6">
+                    <div class="summary-card">
+                        <span>31–60 Days</span>
+                        <h5 class="text-info">{{ money(ageing_summary["31-60 days"]) }}</h5>
                     </div>
                 </div>
 
-                <div class="col-md-3">
-                    <div class="card border-warning">
-                        <div class="card-body">
-                            <h6 class="text-warning">61–90 Days</h6>
-                            <h5 class="fw-bold">
-                                {{ money(ageing_summary["61-90 days"]) }}
-                            </h5>
-                        </div>
+                <div class="col-md-3 col-6">
+                    <div class="summary-card">
+                        <span>61–90 Days</span>
+                        <h5 class="text-warning">{{ money(ageing_summary["61-90 days"]) }}</h5>
                     </div>
                 </div>
 
-                <div class="col-md-3">
-                    <div class="card border-danger">
-                        <div class="card-body">
-                            <h6 class="text-danger">Above 90 Days</h6>
-                            <h5 class="fw-bold">
-                                {{ money(ageing_summary["Above 90 days"]) }}
-                            </h5>
-                        </div>
+                <div class="col-md-3 col-6">
+                    <div class="summary-card">
+                        <span>Above 90 Days</span>
+                        <h5 class="text-danger">{{ money(ageing_summary["Above 90 days"]) }}</h5>
                     </div>
                 </div>
-
             </div>
 
             <hr>
 
-            <h6 class="fw-bold mb-3">
-                Invoice-wise Outstanding Details
-            </h6>
+            <h6 class="fw-bold mb-3">Invoice-wise Outstanding Details</h6>
 
             <div class="table-responsive">
-                <table class="table table-striped mb-0">
-
+                <table class="table table-hover">
                     <thead>
                         <tr>
-                            <th>Invoice</th>
-                            <th>Customer</th>
-                            <th>Invoice Date</th>
-                            <th>Age (Days)</th>
-                            <th>Age Category</th>
-                            <th>Invoice Total</th>
-                            <th>Paid</th>
-                            <th>Outstanding</th>
+                            <th>Invoice</th><th>Customer</th><th>Invoice Date</th>
+                            <th>Age (Days)</th><th>Age Category</th>
+                            <th>Invoice Total</th><th>Paid</th><th>Outstanding</th>
                         </tr>
                     </thead>
-
                     <tbody>
                         {% for r in outstanding_ageing %}
                         <tr>
@@ -467,50 +603,35 @@
                             <td>{{ r.customer }}</td>
                             <td>{{ r.invoice_date }}</td>
                             <td>{{ r.age_days }}</td>
-
                             <td>
                                 {% if r.ageing_bucket == "0-30 days" %}
-                                    <span class="badge bg-success">
-                                        {{ r.ageing_bucket }}
-                                    </span>
+                                    <span class="badge bg-success">{{ r.ageing_bucket }}</span>
                                 {% elif r.ageing_bucket == "31-60 days" %}
-                                    <span class="badge bg-info">
-                                        {{ r.ageing_bucket }}
-                                    </span>
+                                    <span class="badge bg-info">{{ r.ageing_bucket }}</span>
                                 {% elif r.ageing_bucket == "61-90 days" %}
-                                    <span class="badge bg-warning text-dark">
-                                        {{ r.ageing_bucket }}
-                                    </span>
+                                    <span class="badge bg-warning text-dark">{{ r.ageing_bucket }}</span>
                                 {% else %}
-                                    <span class="badge bg-danger">
-                                        {{ r.ageing_bucket }}
-                                    </span>
+                                    <span class="badge bg-danger">{{ r.ageing_bucket }}</span>
                                 {% endif %}
                             </td>
-
                             <td>{{ money(r.total_paise) }}</td>
                             <td>{{ money(r.paid_paise) }}</td>
-                            <td>
-                                <strong>
-                                    {{ money(r.outstanding_paise) }}
-                                </strong>
-                            </td>
+                            <td class="fw-bold">{{ money(r.outstanding_paise) }}</td>
                         </tr>
-
                         {% else %}
-                        <tr>
-                            <td colspan="8" class="text-center">
-                                No outstanding invoices found.
-                            </td>
-                        </tr>
+                        <tr><td colspan="8" class="empty-row">No outstanding invoices found.</td></tr>
                         {% endfor %}
                     </tbody>
-
                 </table>
             </div>
 
         </div>
-    </div>
-</div>
+    </section>
+
+    <p class="text-secondary text-center small mt-4">
+        FactoryFlow · Manufacturing Management & Reporting System
+    </p>
+
+</main>
 </body>
 </html>

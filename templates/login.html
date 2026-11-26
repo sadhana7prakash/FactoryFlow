@@ -1,36 +1,225 @@
+
 <!doctype html>
 <html lang="en">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+
     <title>FactoryFlow | Login</title>
+
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
           rel="stylesheet">
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+    <style>
+        body {
+            min-height: 100vh;
+            background: #172554;
+            font-family: "Segoe UI", Arial, sans-serif;
+        }
+
+        .login-wrapper {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 25px;
+        }
+
+        .login-layout {
+            width: 100%;
+            max-width: 950px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            background: white;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+        }
+
+        .login-brand-panel {
+            background: #1e3a8a;
+            color: white;
+            padding: 55px 40px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .login-brand-panel h1 {
+            color: white;
+            font-size: 34px;
+            font-weight: 750;
+        }
+
+        .login-brand-panel p {
+            color: #dbeafe;
+            line-height: 1.8;
+        }
+
+        .brand-symbol {
+            font-size: 42px;
+            margin-bottom: 20px;
+        }
+
+        .login-form-panel {
+            padding: 55px 45px;
+        }
+
+        .login-form-panel h2 {
+            font-weight: 750;
+            color: #172554;
+            margin-bottom: 8px;
+        }
+
+        .login-form-panel .form-control {
+            height: 48px;
+            margin-bottom: 20px;
+        }
+
+        .login-button {
+            height: 48px;
+            background: #2563eb;
+            border: none;
+            color: white;
+            border-radius: 7px;
+            font-weight: 650;
+        }
+
+        .login-button:hover {
+            background: #1e3a8a;
+            color: white;
+        }
+
+        .login-footer {
+            color: #94a3b8;
+            font-size: 12px;
+            text-align: center;
+            margin-top: 25px;
+        }
+
+        @media(max-width: 700px) {
+            .login-layout {
+                grid-template-columns: 1fr;
+            }
+
+            .login-brand-panel {
+                padding: 30px;
+            }
+
+            .login-brand-panel h1 {
+                font-size: 27px;
+            }
+
+            .login-form-panel {
+                padding: 35px 25px;
+            }
+        }
+    </style>
 </head>
 
-<body class="bg-light d-flex align-items-center justify-content-center min-vh-100">
+<body>
 
-<div class="card shadow p-4" style="width:100%; max-width:400px;">
-    <h3 class="text-center mb-2">FACTORYFLOW</h3>
-    <p class="text-center text-muted">Order-to-Audit Management</p>
+<div class="login-wrapper">
 
-    {% with messages = get_flashed_messages(with_categories=true) %}
-        {% for category, message in messages %}
-            <div class="alert alert-danger">{{ message }}</div>
-        {% endfor %}
-    {% endwith %}
+    <div class="login-layout">
 
-    <form method="POST">
-        <label class="form-label">Username</label>
-        <input type="text" name="username" class="form-control mb-3"
-               required>
+        <!-- BRANDING SECTION -->
+        <div class="login-brand-panel">
 
-        <label class="form-label">Password</label>
-        <input type="password" name="password" class="form-control mb-3"
-               required>
+            <div class="brand-symbol">▦</div>
 
-        <button class="btn btn-dark w-100">Login</button>
-    </form>
+            <h1>FactoryFlow</h1>
+
+            <p class="mt-3">
+                Manufacturing and Business Management System
+            </p>
+
+            <div class="mt-4">
+                <p>✓ Inventory Management</p>
+                <p>✓ Production Monitoring</p>
+                <p>✓ Order and Sales Management</p>
+                <p>✓ Costing and Business Reports</p>
+            </div>
+
+            <p class="mt-4 small">
+                Streamlining manufacturing operations
+                through smarter management.
+            </p>
+
+        </div>
+
+
+        <!-- LOGIN SECTION -->
+        <div class="login-form-panel">
+
+            <h2>Welcome Back</h2>
+
+            <p class="text-secondary mb-4">
+                Sign in to access your FactoryFlow account.
+            </p>
+
+
+            <!-- FLASH MESSAGES -->
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% for category, message in messages %}
+                    <div class="alert {{ 'alert-success' if category == 'success' else 'alert-danger' }}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endwith %}
+
+
+            <!-- LOGIN FORM -->
+            <form method="POST">
+
+                <label class="form-label fw-semibold">
+                    Username
+                </label>
+
+                <input
+                    type="text"
+                    name="username"
+                    class="form-control"
+                    placeholder="Enter your username"
+                    autocomplete="username"
+                    required
+                >
+
+
+                <label class="form-label fw-semibold">
+                    Password
+                </label>
+
+                <input
+                    type="password"
+                    name="password"
+                    class="form-control"
+                    placeholder="Enter your password"
+                    autocomplete="current-password"
+                    required
+                >
+
+
+                <button type="submit"
+                        class="btn login-button w-100 mt-2">
+                    Sign In
+                </button>
+
+            </form>
+
+
+            <div class="login-footer">
+                FactoryFlow Manufacturing ERP<br>
+                Secure Business Management
+            </div>
+
+        </div>
+
+    </div>
+
 </div>
 
 </body>
